@@ -5,7 +5,7 @@ const Payment = require('../models/Payment');
 const Feedback = require('../models/Feedback');
 const Certificate = require('../models/Certificate');
 const AdminLog = require('../models/AdminLog');
-const logAction = require('../utils/logAction');
+const { logAction } = require('../utils/helpers');
 exports.stats = async (req, res, next) => {
   try {
     const [users, events, registrations, attended, feedback, revenue] = await Promise.all([

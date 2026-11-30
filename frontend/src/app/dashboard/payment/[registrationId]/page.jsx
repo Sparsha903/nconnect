@@ -1,1 +1,2 @@
-import V from '@/views/user/Payment'; export default V;
+import Payment from "@/app/dashboard/payments/page";
+export default Payment;

@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
-import * as auth from '../services/authService';
+import * as auth from "@/services/api";
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 export function AuthProvider({ children }) {

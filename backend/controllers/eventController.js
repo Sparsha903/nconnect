@@ -1,6 +1,6 @@
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
-const logAction = require('../utils/logAction');
+const { logAction } = require('../utils/helpers');
 exports.list = async (req, res, next) => {
   try {
     const q = req.query.status ? { status: req.query.status } : {};

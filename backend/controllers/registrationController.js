@@ -1,7 +1,7 @@
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const Payment = require('../models/Payment');
-const generateRegistrationId = require('../utils/generateRegistrationId');
+const { generateRegistrationId } = require('../utils/helpers');
 const { sendRegistrationEmail } = require('../utils/sendEmail');
 exports.create = async (req, res, next) => {
   try {

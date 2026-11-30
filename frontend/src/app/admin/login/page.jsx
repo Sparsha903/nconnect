@@ -1,1 +1,2 @@
-import V from '@/views/admin/AdminLogin'; export default V;
+import LoginView from "@/components/LoginView";
+export default function Page() { return <LoginView admin />; }

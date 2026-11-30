@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { submitFeedback } from '../services/feedbackService';
+import { submitFeedback } from "@/services/api";
 import { fmtDate, errMsg } from '../utils/format';
 export default function FeedbackForm({ events }) {
   const [f, setF] = useState({ eventId: '', rating: 0, experience: '', suggestions: '', comments: '' });

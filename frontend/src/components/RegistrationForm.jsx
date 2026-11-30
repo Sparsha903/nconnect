@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
-import { createRegistration, myRegistrations } from '../services/registrationService';
-import { myPayments } from '../services/paymentService';
+import { createRegistration, myRegistrations } from "@/services/api";
+import { myPayments } from "@/services/api";
 import PaymentPanel from './PaymentPanel';
 import EntryPass from './EntryPass';
 import Countdown from './Countdown';

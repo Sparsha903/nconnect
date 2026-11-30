@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
-import { initiateUpiPayment, submitUpiPayment } from '../services/paymentService';
+import { initiateUpiPayment, submitUpiPayment } from "@/services/api";
 import Countdown from './Countdown';
 import EntryPass from './EntryPass';
 import { fmtDate, inr, errMsg } from '../utils/format';

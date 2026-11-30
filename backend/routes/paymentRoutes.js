@@ -1,7 +1,6 @@
 const r     = require('express').Router();
 const c     = require('../controllers/paymentController');
-const { protect } = require('../middleware/authMiddleware');
-const admin = require('../middleware/adminMiddleware');
+const { protect, admin } = require('../middleware');
 
 // User routes
 r.post('/order',         protect, c.createOrder);

@@ -1,9 +1,8 @@
 const fs = require('fs');
 const Certificate = require('../models/Certificate');
 const Registration = require('../models/Registration');
-const generateCertificateId = require('../utils/generateCertificateId');
+const { generateCertificateId, logAction } = require('../utils/helpers');
 const { generate } = require('../services/certificateService');
-const logAction = require('../utils/logAction');
 exports.generate = async (req, res, next) => {
   try {
     const reg = await Registration.findById(req.params.registrationId).populate('user event');

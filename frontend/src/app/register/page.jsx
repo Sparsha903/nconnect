@@ -1,1 +1,10 @@
-import V from '@/views/user/UserRegister'; export default V;
+'use client';
+import { useEffect, useState } from 'react';
+import Navbar from '@/components/Navbar';
+import RegistrationForm from '@/components/RegistrationForm';
+import { getEvents } from "@/services/api";
+export default function UserRegister() {
+  const [events, setEvents] = useState([]); const [eventId, setEventId] = useState('');
+  useEffect(() => { getEvents('upcoming').then(e => { setEvents(e); if (e[0]) setEventId(e[0]._id); }).catch(() => {}); }, []);
+  return (<><Navbar /><main className="wrap pad"><div><RegistrationForm events={events} eventId={eventId} onEventChange={setEventId} /></div></main></>);
+}

@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Navbar from '../../components/Navbar';
-import { useAuth } from '../../context/AuthContext';
-import { errMsg } from '../../utils/format';
+import Navbar from '@/components/Navbar';
+import { useAuth } from '@/context/AuthContext';
+import { errMsg } from '@/utils/format';
 export default function UserLogin({ admin = false }) {
   const { login } = useAuth(); const nav = useRouter().push;
   const [f, setF] = useState({ email: '', password: '' }); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
