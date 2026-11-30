@@ -45,7 +45,7 @@ export default function VideoTestimonials() {
   };
 
   return (
-    <section className="block" aria-label="Attendee video feedback">
+    <section className="block" aria-label="Attendee video feedback" style={{ borderTop: 0 }}>
       <div className="wrap">
         <div className="testimonials-head">
           <h2>Voices from nConnect</h2>

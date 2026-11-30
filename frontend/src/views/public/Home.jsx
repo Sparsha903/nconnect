@@ -5,6 +5,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import FeedbackForm from '../../components/FeedbackForm';
 import VideoTestimonials from '../../components/VideoTestimonials';
+import Countdown from '../../components/Countdown';
 import { getEvents } from '../../services/eventService';
 import { myRegistrations } from '../../services/registrationService';
 import { useAuth } from '../../context/AuthContext';
@@ -26,6 +27,7 @@ export default function Home() {
   const { user } = useAuth();
   const hash = typeof window !== 'undefined' ? window.location.hash : '';
   const [events, setEvents] = useState([]);
+  const [regs, setRegs] = useState([]);
   const [attended, setAttended] = useState([]);
   const [loadErr, setLoadErr] = useState('');
 
@@ -43,8 +45,14 @@ export default function Home() {
   useEffect(() => {
     if (user) {
       myRegistrations()
-        .then((r) => setAttended(r.filter((x) => x.status === 'confirmed' && x.event).map((x) => x.event)))
+        .then((r) => {
+          setRegs(r.filter((x) => x.status !== 'cancelled'));
+          setAttended(r.filter((x) => x.status === 'confirmed' && x.event).map((x) => x.event));
+        })
         .catch(() => {});
+    } else {
+      setRegs([]);
+      setAttended([]);
     }
   }, [user]);
 
@@ -71,6 +79,7 @@ export default function Home() {
   }, [charIdx, deleting, wordIdx]);
 
   const ev = events[0];
+  const isRegistered = Boolean(user && ev && regs.some((r) => (r.event?._id || r.event) === ev._id));
 
   return (
     <>
@@ -89,7 +98,7 @@ export default function Home() {
       </section>
 
       {/* 2. Event Info (Left) + Join Event (Right) */}
-      <section className="block" id="events" style={{ paddingTop: 12 }}>
+      <section className="block" id="events" style={{ paddingTop: 12, borderTop: 0 }}>
         <div className="wrap hero" style={{ paddingTop: 0, paddingBottom: 0, alignItems: 'center' }}>
           <div>
             <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--red)', margin: '0 0 8px' }}>
@@ -108,12 +117,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div
-            style={{
-              borderLeft: '3px solid var(--yellow)',
-              padding: '8px 0 8px 28px',
-            }}
-          >
+          <div style={{ padding: '8px 0 8px 16px' }}>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--muted)', margin: '0 0 10px' }}>
               Next Edition
             </p>
@@ -128,8 +132,9 @@ export default function Home() {
                 <p style={{ margin: 0, color: 'var(--muted)', fontWeight: 600, fontSize: 15 }}>
                   {ev.venue} &nbsp;·&nbsp; {inr(ev.fee)} &nbsp;·&nbsp; ~{ev.capacity || 500} seats
                 </p>
-                <Link className="btn" href="/register" style={{ marginTop: 4 }}>
-                  Join Event
+                {isRegistered && ev.date && <Countdown date={ev.date} />}
+                <Link className="btn" href={isRegistered ? '/dashboard/passes' : '/register'} style={{ marginTop: 4 }}>
+                  {isRegistered ? 'View Pass' : 'Join Event'}
                 </Link>
               </div>
             ) : (
@@ -154,7 +159,7 @@ export default function Home() {
       <VideoTestimonials />
 
       {/* 4. Typewriter Take Action Banner */}
-      <section className="block" style={{ textAlign: 'center', padding: '56px 0' }}>
+      <section className="block" style={{ textAlign: 'center', padding: '56px 0', borderTop: 0 }}>
         <div className="wrap">
           <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--muted)', margin: '0 0 8px' }}>
             Take Action
@@ -167,14 +172,14 @@ export default function Home() {
             <span className="typewriter-cursor" aria-hidden="true" />{' '}
             Today
           </h2>
-          <Link href="/register" className="btn alt" style={{ padding: '13px 28px' }}>
-            Get Your Pass
+          <Link href={isRegistered ? '/dashboard/passes' : '/register'} className="btn alt" style={{ padding: '13px 28px' }}>
+            {isRegistered ? 'View Pass' : 'Get Your Pass'}
           </Link>
         </div>
       </section>
 
       {/* 6. Feedback Section */}
-      <section className="block" id="feedback">
+      <section className="block" id="feedback" style={{ borderTop: 0 }}>
         <div className="wrap two">
           <div>
             <h2>Tell us how it went</h2>

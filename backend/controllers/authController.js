@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const sign = (u) => jwt.sign({ id: u._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+const sign = (u) => jwt.sign({ id: u._id }, process.env.JWT_SECRET, { expiresIn: '365d' });
 const clean = (u) => { const o = u.toObject(); delete o.password; return o; };
 const FIELDS = ['name', 'phone', 'userType', 'collegeName', 'course', 'department', 'currentYear', 'graduationYear',
   'companyName', 'jobRole', 'yearsOfExperience', 'emailUpdates'];

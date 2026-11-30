@@ -94,7 +94,7 @@ export default function UserDashboard() {
       {availableEvents.length > 0 ? (
         <div className="events">
           {availableEvents.map(e => (
-            <EventCard key={e._id} event={e} onRegister={() => (window.location.href = '/#register')} />
+            <EventCard key={e._id} event={e} onRegister={() => (window.location.href = '/register')} />
           ))}
         </div>
       ) : (
