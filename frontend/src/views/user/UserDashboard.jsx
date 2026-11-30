@@ -6,6 +6,7 @@ import { myRegistrations } from '../../services/registrationService';
 import { getEvents } from '../../services/eventService';
 import EventCard from '../../components/EventCard';
 import Countdown from '../../components/Countdown';
+import EntryPass from '../../components/EntryPass';
 import { fmtDate } from '../../utils/format';
 
 export default function UserDashboard() {
@@ -23,6 +24,7 @@ export default function UserDashboard() {
     .sort((a, b) => new Date(a.event.date) - new Date(b.event.date))[0];
 
   const availableEvents = events.filter(e => !registeredIds.has(e._id));
+  const passReg = confirmed[0] || nextEvent;
 
   return (
     <>
@@ -66,6 +68,12 @@ export default function UserDashboard() {
             </p>
           </div>
           <Countdown date={nextEvent.event.date} />
+        </div>
+      )}
+
+      {passReg && (
+        <div style={{ margin: '20px 0 28px' }}>
+          <EntryPass registration={passReg} />
         </div>
       )}
 

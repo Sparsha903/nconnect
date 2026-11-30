@@ -124,14 +124,15 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
   /* ── Payment already submitted & awaiting verification ── */
   if (step === 'form' && existingPay?.status === 'pending_verification') return (
     <div>
-      <h2>Payment submitted!</h2>
+      <h2>You&apos;re registered!</h2>
       <p className="sub">
         Your transaction ID <strong>{existingPay.transactionId || 'recorded'}</strong> has been received for{' '}
         <strong>{ev.title}</strong>. Our team will verify your payment and confirm your spot shortly.
       </p>
+      <EntryPass registration={{ ...(existingReg || {}), registrationId: existingReg?.registrationId || 'PENDING', event: existingReg?.event || ev, transactionId: existingPay.transactionId }} />
       {ev?.date && <Countdown date={ev.date} />}
-      <p className="note" style={{ marginTop: 12 }}>
-        Check your status anytime under <Link href="/dashboard/registrations">My registrations</Link>.
+      <p className="note noprint" style={{ marginTop: 12 }}>
+        You can also view your pass anytime under <Link href="/dashboard/passes">Event Pass</Link>.
       </p>
     </div>
   );
@@ -200,7 +201,7 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
           <input type="checkbox" checked={f.emailUpdates} onChange={set('emailUpdates')} />
           Email me about upcoming nConnect events
         </label>
-        <p className="note">Already registered? <Link href="/login">Log in</Link> to register faster.</p>
+        <p className="note">Already registered? <Link href="/login">Log in</Link></p>
       </>)}
 
       {err && <div className="err" role="alert">{err}</div>}

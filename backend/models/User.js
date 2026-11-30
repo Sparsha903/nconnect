@@ -12,6 +12,10 @@ const userSchema = new mongoose.Schema({
   // Professional (optional)
   companyName: String, jobRole: String, yearsOfExperience: Number,
   emailUpdates: { type: Boolean, default: true },
+  // Email OTP verification
+  emailVerified: { type: Boolean, default: false },
+  emailOtp: { type: String, select: false },
+  emailOtpExpiry: { type: Date, select: false },
 }, { timestamps: true });
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();

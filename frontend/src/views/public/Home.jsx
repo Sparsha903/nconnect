@@ -3,9 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import RegistrationForm from '../../components/RegistrationForm';
 import FeedbackForm from '../../components/FeedbackForm';
-import Countdown from '../../components/Countdown';
+import VideoTestimonials from '../../components/VideoTestimonials';
 import { getEvents } from '../../services/eventService';
 import { myRegistrations } from '../../services/registrationService';
 import { useAuth } from '../../context/AuthContext';
@@ -27,7 +26,6 @@ export default function Home() {
   const { user } = useAuth();
   const hash = typeof window !== 'undefined' ? window.location.hash : '';
   const [events, setEvents] = useState([]);
-  const [eventId, setEventId] = useState('');
   const [attended, setAttended] = useState([]);
   const [loadErr, setLoadErr] = useState('');
 
@@ -38,10 +36,7 @@ export default function Home() {
 
   useEffect(() => {
     getEvents('upcoming')
-      .then((e) => {
-        setEvents(e);
-        if (e[0]) setEventId((x) => x || e[0]._id);
-      })
+      .then((e) => setEvents(e))
       .catch(() => setLoadErr('Could not load events. Please refresh.'));
   }, []);
 
@@ -75,19 +70,14 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [charIdx, deleting, wordIdx]);
 
-  const choose = (ev) => {
-    setEventId(ev._id);
-    document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const ev = events[0];
 
   return (
     <>
       <Navbar />
 
-      {/* 1. Hero: Headline + Scrolling Marquee + CTA */}
-      <section style={{ paddingTop: 28, paddingBottom: 32, overflow: 'hidden' }}>
+      {/* 1. Hero: Headline */}
+      <section style={{ paddingTop: 28, paddingBottom: 24, overflow: 'hidden' }}>
         <div className="wrap" style={{ textAlign: 'center' }}>
           <h1 style={{ maxWidth: '18ch', margin: '0 auto 12px' }}>
             Turn conversations into opportunities.
@@ -96,81 +86,72 @@ export default function Home() {
             Bringing students, working professionals, and industry experts into one room in Bengaluru.
           </p>
         </div>
-
-        <div className="marquee-wrap" aria-hidden="true">
-          <div className="marquee-track">
-            {[...marqueeText, ...marqueeText, ...marqueeText].map((item, i) => (
-              <span key={i} className="marquee-item">
-                {item} <span className="marquee-dot">•</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-
       </section>
 
-      {/* 2. Registration Form Section */}
-      <section className="block" id="register">
-        <div className="wrap hero" style={{ paddingTop: 0, paddingBottom: 0 }}>
+      {/* 2. Event Info (Left) + Join Event (Right) */}
+      <section className="block" id="events" style={{ paddingTop: 12 }}>
+        <div className="wrap hero" style={{ paddingTop: 0, paddingBottom: 0, alignItems: 'center' }}>
           <div>
-            <h2>Reserve your seat</h2>
-            <p className="lead">
-              Fill in your details and complete the quick UPI payment to lock in your spot for the upcoming event.
+            <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--red)', margin: '0 0 8px' }}>
+              What to Expect
             </p>
-            <ul className="offers">
-              <li><b>Industry interaction</b><span>Practical insights straight from people working in IT.</span></li>
-              <li><b>Career insights</b><span>What hiring teams expect and the paths people actually took.</span></li>
-              <li><b>Professional networking</b><span>Meet peers, mentors and industry professionals.</span></li>
+            <h2>One room. Real conversations.</h2>
+            <ul className="offers" style={{ marginTop: 18 }}>
+              <li><b>Industry interaction</b><span>Insights straight from people working in IT.</span></li>
+              <li><b>Career insights</b><span>What hiring teams expect and real paths taken.</span></li>
+              <li><b>Professional networking</b><span>Meet peers, mentors, and industry leaders.</span></li>
             </ul>
+            <p style={{ marginTop: 18 }}>
+              <Link href="/about" style={{ fontWeight: 700, color: 'var(--navy)', textDecoration: 'underline', textUnderlineOffset: 4 }}>
+                More about nConnect
+              </Link>
+            </p>
           </div>
-          <div>
-            {loadErr ? <div className="err">{loadErr}</div> : <RegistrationForm events={events} eventId={eventId} onEventChange={setEventId} />}
-          </div>
-        </div>
-      </section>
 
-      {/* 3. Upcoming Event Spotlight + Live Countdown */}
-      <section
-        id="events"
-        style={{
-          background: 'var(--navy)',
-          color: '#fff',
-          padding: '64px 0',
-          borderTop: '4px solid var(--yellow)',
-          borderBottom: '4px solid var(--red)',
-        }}
-      >
-        <div className="wrap">
-          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--yellow)', margin: '0 0 8px' }}>
-            Upcoming Event
-          </p>
-          {ev ? (
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 36 }}>
-              <div style={{ flex: '1 1 460px', display: 'grid', gap: 12, justifyItems: 'start' }}>
+          <div
+            style={{
+              borderLeft: '3px solid var(--yellow)',
+              padding: '8px 0 8px 28px',
+            }}
+          >
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--muted)', margin: '0 0 10px' }}>
+              Next Edition
+            </p>
+            {loadErr ? (
+              <div className="err">{loadErr}</div>
+            ) : ev ? (
+              <div style={{ display: 'grid', gap: 14, justifyItems: 'start' }}>
                 <span className="date">{fmtDate(ev.date)} · 10:00 AM</span>
-                <h2 style={{ color: '#fff', fontSize: 'clamp(26px, 3.6vw, 40px)', margin: 0 }}>
+                <h2 style={{ color: 'var(--navy)', fontSize: 'clamp(22px, 2.4vw, 28px)', margin: 0, lineHeight: 1.25 }}>
                   {ev.title}
                 </h2>
-                <p style={{ margin: 0, color: '#cbd3f0', maxWidth: '58ch', fontSize: 16 }}>
-                  {ev.description}
+                <p style={{ margin: 0, color: 'var(--muted)', fontWeight: 600, fontSize: 15 }}>
+                  {ev.venue} &nbsp;·&nbsp; {inr(ev.fee)} &nbsp;·&nbsp; ~{ev.capacity || 500} seats
                 </p>
-                <p style={{ margin: 0, color: 'var(--yellow)', fontWeight: 700 }}>
-                  {ev.venue} · {inr(ev.fee)} · ~500 expected
-                </p>
-                <button className="btn" onClick={() => choose(ev)} style={{ marginTop: 6 }}>
+                <Link className="btn" href="/register" style={{ marginTop: 4 }}>
                   Join Event
-                </button>
+                </Link>
               </div>
-              <div style={{ flex: '0 1 auto' }}>
-                <Countdown date={ev.date} dark />
-              </div>
-            </div>
-          ) : (
-            <p style={{ color: '#cbd3f0' }}>New events will be announced here soon.</p>
-          )}
+            ) : (
+              <p style={{ color: 'var(--muted)', margin: 0 }}>New events will be announced here soon.</p>
+            )}
+          </div>
         </div>
       </section>
+
+      {/* 3. Scrolling Marquee */}
+      <div className="marquee-wrap" aria-hidden="true">
+        <div className="marquee-track">
+          {[...marqueeText, ...marqueeText, ...marqueeText].map((item, i) => (
+            <span key={i} className="marquee-item">
+              {item} <span className="marquee-dot">•</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. Past Attendee Video Feedback */}
+      <VideoTestimonials />
 
       {/* 4. Typewriter Take Action Banner */}
       <section className="block" style={{ textAlign: 'center', padding: '56px 0' }}>
@@ -186,9 +167,9 @@ export default function Home() {
             <span className="typewriter-cursor" aria-hidden="true" />{' '}
             Today
           </h2>
-          <a href="#register" className="btn alt" style={{ padding: '13px 28px' }}>
+          <Link href="/register" className="btn alt" style={{ padding: '13px 28px' }}>
             Get Your Pass
-          </a>
+          </Link>
         </div>
       </section>
 

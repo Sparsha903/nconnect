@@ -15,10 +15,10 @@ export default function Navbar() {
         <NavItem href="/#events">Events</NavItem>
         <NavItem href="/about">About</NavItem>
         <NavItem href="/contact">Contact</NavItem>
-        {user ? (<>
+        {user && (<>
           <NavItem href={user.role === 'admin' ? '/admin' : '/dashboard'}>{user.role === 'admin' ? 'Admin' : 'My account'}</NavItem>
           <button className="linkbtn" onClick={logout}>Log out</button>
-        </>) : <NavItem href="/login">Log in</NavItem>}
+        </>)}
       </nav>
     </header>
   );
