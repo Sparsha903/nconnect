@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { sendWelcomeEmail } = require('../utils/sendEmail');
 const sign = (u) => jwt.sign({ id: u._id }, process.env.JWT_SECRET, { expiresIn: '365d' });
 const clean = (u) => { const o = u.toObject(); delete o.password; return o; };
 const FIELDS = ['name', 'phone', 'userType', 'collegeName', 'course', 'department', 'currentYear', 'graduationYear',
@@ -17,6 +18,7 @@ exports.register = async (req, res, next) => {
     const data = pick(b);
     if (data.userType === 'professional') { delete data.collegeName; delete data.course; delete data.graduationYear; }
     const user = await User.create({ ...data, email: b.email, password: b.password, role: 'user' });
+    sendWelcomeEmail(user);
     res.status(201).json({ token: sign(user), user: clean(user) });
   } catch (e) { next(e); }
 };

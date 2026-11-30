@@ -1,6 +1,8 @@
 const Payment      = require('../models/Payment');
 const Registration = require('../models/Registration');
 const svc          = require('../services/paymentService');
+const User         = require('../models/User');
+const { sendPaymentSubmittedEmail, sendPaymentApprovedEmail, sendPaymentRejectedEmail } = require('../utils/sendEmail');
 
 /* ── Create order (unchanged – used by old Razorpay path, kept for compat) ── */
 exports.createOrder = async (req, res, next) => {
@@ -61,6 +63,9 @@ exports.submitUpi = async (req, res, next) => {
     payment.status         = 'pending_verification';
     await payment.save();
 
+    const reg = await Registration.findById(payment.registration).populate('event');
+    sendPaymentSubmittedEmail(req.user, reg, payment);
+
     res.json({ message: 'Submitted for admin verification. You will be notified once approved.', payment });
   } catch (e) { next(e); }
 };
@@ -77,6 +82,8 @@ exports.approveUpi = async (req, res, next) => {
     await payment.save();
 
     const reg = await Registration.findByIdAndUpdate(payment.registration, { status: 'confirmed' }, { new: true }).populate('event');
+    const user = await User.findById(payment.user);
+    if (user) sendPaymentApprovedEmail(user, reg, payment);
     res.json({ payment, registration: reg });
   } catch (e) { next(e); }
 };
@@ -89,6 +96,11 @@ exports.rejectUpi = async (req, res, next) => {
     payment.status    = 'rejected';
     payment.adminNote = req.body.note || '';
     await payment.save();
+    const [user, reg] = await Promise.all([
+      User.findById(payment.user),
+      Registration.findById(payment.registration).populate('event'),
+    ]);
+    if (user) sendPaymentRejectedEmail(user, reg, payment);
     res.json({ payment });
   } catch (e) { next(e); }
 };
@@ -107,6 +119,8 @@ exports.verify = async (req, res, next) => {
     }
     payment.status = 'paid'; payment.paymentId = paymentId; payment.signature = signature; await payment.save();
     const reg = await Registration.findByIdAndUpdate(payment.registration, { status: 'confirmed' }, { new: true }).populate('event');
+    const user = await User.findById(payment.user);
+    if (user) sendPaymentApprovedEmail(user, reg, payment);
     res.json({ payment, registration: reg });
   } catch (e) { next(e); }
 };

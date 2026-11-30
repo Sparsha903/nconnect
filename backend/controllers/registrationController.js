@@ -2,6 +2,7 @@ const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const Payment = require('../models/Payment');
 const generateRegistrationId = require('../utils/generateRegistrationId');
+const { sendRegistrationEmail } = require('../utils/sendEmail');
 exports.create = async (req, res, next) => {
   try {
     const ev = await Event.findById(req.body.eventId);
@@ -16,7 +17,9 @@ exports.create = async (req, res, next) => {
         status: ev.fee === 0 ? 'confirmed' : 'pending',
       });
     }
-    res.status(201).json(await reg.populate('event'));
+    const populated = await reg.populate('event');
+    sendRegistrationEmail(req.user, populated);
+    res.status(201).json(populated);
   } catch (e) { next(e); }
 };
 exports.mine = async (req, res, next) => {
