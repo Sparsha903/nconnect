@@ -1,26 +1,31 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
-import { createRegistration, myRegistrations } from "@/services/api";
-import { myPayments } from "@/services/api";
+import { createRegistration, myRegistrations, myPayments } from '@/services/api';
 import PaymentPanel from './PaymentPanel';
 import EntryPass from './EntryPass';
 import Countdown from './Countdown';
+import OtpVerify from './OtpVerify';
 import { fmtDate, inr, errMsg } from '../utils/format';
 
 const THIS_YEAR = new Date().getFullYear();
 const blank = {
-  name: '', phone: '', email: '', password: '', confirmPassword: '',
+  name: '', phone: '', email: '', linkedinUrl: '',
   userType: 'student', collegeName: '', course: '',
   graduationYear: THIS_YEAR + 1, jobRole: '', companyName: '',
   yearsOfExperience: '', emailUpdates: true,
 };
 
-export default function RegistrationForm({ events, eventId, onEventChange }) {
+export default function RegistrationForm({ events, eventId }) {
   const { user, register } = useAuth();
+  const router = useRouter();
   const [f, setF]     = useState(blank);
-  const [step, setStep] = useState('form'); // form | pay | pass
+  const [step, setStep] = useState('form'); // form | otp | pay | pass
+  const [pendingUserId, setPendingUserId] = useState(null);
+  const [pendingEmail, setPendingEmail]   = useState('');
+  const [returningUser, setReturningUser] = useState(false);
   const [reg, setReg]   = useState(null);
   const [err, setErr]   = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,11 +34,10 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const pro = f.userType === 'professional';
 
-  // Auto-pick the first event; parent still controls eventId for multi-event compat
   const ev = events.find(x => x._id === eventId) || events[0];
 
   useEffect(() => {
-    if (!user || !ev?._id) {
+    if (!user || user.role === 'admin' || !ev?._id) {
       setExistingReg(null);
       setExistingPay(null);
       return;
@@ -41,6 +45,10 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
     Promise.all([myRegistrations().catch(() => []), myPayments().catch(() => [])])
       .then(([regs, pays]) => {
         const regMatch = regs.find(r => (r.event?._id || r.event) === ev._id && r.status !== 'cancelled') || null;
+        if (regMatch?.status === 'confirmed') {
+          router.replace('/dashboard/passes');
+          return;
+        }
         const payMatch = pays.find(p =>
           ((p.registration?._id || p.registration) === regMatch?._id || (p.event?._id || p.event) === ev._id) &&
           (p.status === 'paid' || p.status === 'pending_verification')
@@ -48,7 +56,7 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
         setExistingReg(regMatch);
         setExistingPay(payMatch);
       });
-  }, [user, ev?._id]);
+  }, [user, ev?._id, router]);
 
   const validate = () => {
     if (!ev) return 'No upcoming events found.';
@@ -56,8 +64,7 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
       if (!f.name.trim()) return 'Enter your full name.';
       if (!/^\S+@\S+\.\S+$/.test(f.email)) return 'Enter a valid email address.';
       if (f.phone.replace(/\D/g, '').length < 10) return 'Enter a contact number with at least 10 digits.';
-      if (f.password.length < 6) return 'Password must be at least 6 characters.';
-      if (f.password !== f.confirmPassword) return 'Passwords do not match.';
+      if (!/^(https?:\/\/)?(www\.)?linkedin\.com\/.+/i.test(f.linkedinUrl.trim())) return 'Enter a valid LinkedIn profile URL.';
       if (!pro && !f.course.trim()) return 'Enter your degree.';
       if (pro && (!f.jobRole.trim() || !f.companyName.trim() || f.yearsOfExperience === ''))
         return 'Enter your role, company and years of experience.';
@@ -70,18 +77,80 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
     const v = validate(); setErr(v); if (v) return;
     setBusy(true);
     try {
-      if (!user) await register(f);
+      if (!user) {
+        const res = await register(f);
+        if (res.alreadyRegistered) {
+          const regs = await myRegistrations().catch(() => []);
+          const confirmed = regs.find(r => (r.event?._id || r.event) === ev._id && r.status === 'confirmed');
+          if (confirmed) {
+            router.replace('/dashboard/passes');
+            return;
+          }
+        } else if (res.needsVerification) {
+          setPendingUserId(res.userId);
+          setPendingEmail(res.email);
+          setReturningUser(false);
+          setStep('otp');
+          return;
+        }
+      }
       const r = await createRegistration(ev._id);
+      if (r.status === 'confirmed') {
+        router.replace('/dashboard/passes');
+        return;
+      }
       setReg({ ...r, event: r.event || ev });
-      setStep(r.status === 'confirmed' ? 'pass' : 'pay');
+      setStep('pay');
     } catch (er) {
       const existing = er?.response?.data?.registration;
-      if (existing) { setReg({ ...existing, event: ev }); setStep('pass'); }
-      else setErr(errMsg(er));
+      if (existing) {
+        router.replace('/dashboard/passes');
+      } else {
+        setErr(errMsg(er));
+      }
     } finally { setBusy(false); }
   };
 
-  const again = () => { setStep('form'); setReg(null); setF(blank); };
+  const again = () => { setStep('form'); setReg(null); setF(blank); setPendingUserId(null); setPendingEmail(''); setReturningUser(false); };
+
+  if (user?.role === 'admin') return (
+    <div>
+      <h2>Admin account</h2>
+      <p className="sub">Admin accounts manage events and attendees from the admin panel rather than registering for passes.</p>
+      <Link className="btn" href="/admin">Go to Admin Panel</Link>
+    </div>
+  );
+
+  /* ── OTP verification step ── */
+  if (step === 'otp') return (
+    <OtpVerify
+      userId={pendingUserId}
+      email={pendingEmail}
+      onVerified={async () => {
+        try {
+          if (returningUser) {
+            const regs = await myRegistrations().catch(() => []);
+            const confirmed = regs.find(r => (r.event?._id || r.event) === ev._id && r.status === 'confirmed');
+            if (confirmed) {
+              router.replace('/dashboard/passes');
+              return;
+            }
+          }
+          const r = await createRegistration(ev._id);
+          if (r.status === 'confirmed') {
+            router.replace('/dashboard/passes');
+            return;
+          }
+          setReg({ ...r, event: r.event || ev });
+          setStep('pay');
+        } catch (er) {
+          const existing = er?.response?.data?.registration;
+          if (existing) router.replace('/dashboard/passes');
+          else { setStep('form'); setErr(errMsg(er)); }
+        }
+      }}
+    />
+  );
 
   /* ── Payment step ── */
   if (step === 'pay') return (
@@ -93,46 +162,26 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
     <div>
       <h2>You&apos;re in!</h2>
       <EntryPass registration={reg} />
-
-      {/* Countdown to event */}
       {reg?.event?.date && <Countdown date={reg.event.date} />}
-
       <p className="sub noprint" style={{ marginTop: 12 }}>
         Keep your registration ID. You can also find this pass under{' '}
-        <Link href="/dashboard/registrations">My registrations</Link>.
-      </p>
-      <button className="btn alt noprint" onClick={again}>Register for another event</button>
-    </div>
-  );
-
-  /* ── Already confirmed for this event ── */
-  if (step === 'form' && existingReg?.status === 'confirmed') return (
-    <div>
-      <h2>You&apos;re registered!</h2>
-      <p className="sub">
-        Your spot for <strong>{ev.title}</strong> is confirmed.
-      </p>
-      <EntryPass registration={{ ...existingReg, event: existingReg.event || ev }} />
-      {ev?.date && <Countdown date={ev.date} />}
-      <p className="sub noprint" style={{ marginTop: 12 }}>
-        You can also view your pass anytime under{' '}
         <Link href="/dashboard/passes">Event Pass</Link>.
       </p>
+      <button className="btn alt noprint" onClick={again}>Register for another event</button>
     </div>
   );
 
   /* ── Payment already submitted & awaiting verification ── */
   if (step === 'form' && existingPay?.status === 'pending_verification') return (
     <div>
-      <h2>You&apos;re registered!</h2>
+      <h2>Payment submitted!</h2>
       <p className="sub">
         Your transaction ID <strong>{existingPay.transactionId || 'recorded'}</strong> has been received for{' '}
-        <strong>{ev.title}</strong>. Our team will verify your payment and confirm your spot shortly.
+        <strong>{ev.title}</strong>. Your entry pass will be available once our team verifies your payment.
       </p>
-      <EntryPass registration={{ ...(existingReg || {}), registrationId: existingReg?.registrationId || 'PENDING', event: existingReg?.event || ev, transactionId: existingPay.transactionId }} />
       {ev?.date && <Countdown date={ev.date} />}
       <p className="note noprint" style={{ marginTop: 12 }}>
-        You can also view your pass anytime under <Link href="/dashboard/passes">Event Pass</Link>.
+        Check your status anytime under <Link href="/dashboard/registrations">My registrations</Link>.
       </p>
     </div>
   );
@@ -142,16 +191,11 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
     <form onSubmit={submit} className="form" noValidate>
       <h2>Register for nConnect</h2>
       <p className="sub">
-        {user ? `Signed in as ${user.name}.` : 'Fill in your details, then pay to get your entry pass.'}
+        {user ? `Signed in as ${user.name}.` : 'Fill in your details, verify your email, and complete payment.'}
       </p>
 
-      {/* Event summary – no dropdown */}
       {ev && (
-        <div style={{
-          background: 'var(--bg)', border: '1.5px solid var(--line)', borderRadius: 12,
-          padding: '12px 14px', display: 'flex', justifyContent: 'space-between',
-          alignItems: 'center', gap: 10, flexWrap: 'wrap',
-        }}>
+        <div className="pay-sum" style={{ marginBottom: 4 }}>
           <div>
             <div style={{ fontWeight: 700, fontSize: 15 }}>{ev.title}</div>
             <div className="note" style={{ marginTop: 2 }}>
@@ -159,7 +203,7 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
             </div>
           </div>
           <span style={{
-            background: 'var(--navy)', color: 'var(--on-navy)',
+            background: 'var(--yellow)', color: 'var(--navy)',
             borderRadius: 999, padding: '4px 14px', fontWeight: 700, fontSize: 14,
           }}>
             {ev.fee === 0 ? 'Free' : inr(ev.fee)}
@@ -169,14 +213,17 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
 
       {!user && (<>
         <div className="seg" role="radiogroup" aria-label="I am a">
-          <label><input type="radio" checked={!pro} onChange={() => setF({ ...f, userType: 'student' })} /> I'm a student</label>
-          <label><input type="radio" checked={pro}  onChange={() => setF({ ...f, userType: 'professional' })} /> I'm a working professional</label>
+          <label><input type="radio" checked={!pro} onChange={() => setF({ ...f, userType: 'student' })} /> I&apos;m a student</label>
+          <label><input type="radio" checked={pro}  onChange={() => setF({ ...f, userType: 'professional' })} /> I&apos;m a working professional</label>
         </div>
         <div className="row">
           <label>Full name<input value={f.name} onChange={set('name')} autoComplete="name" /></label>
           <label>Contact number<input value={f.phone} onChange={set('phone')} type="tel" autoComplete="tel" /></label>
         </div>
-        <label>Email address<input value={f.email} onChange={set('email')} type="email" autoComplete="email" /></label>
+        <div className="row">
+          <label>Email address<input value={f.email} onChange={set('email')} type="email" autoComplete="email" /></label>
+          <label>LinkedIn URL<input value={f.linkedinUrl} onChange={set('linkedinUrl')} type="url" placeholder="https://linkedin.com/in/your-profile" /></label>
+        </div>
         {!pro ? (
           <div className="row">
             <label>Degree<input value={f.course} onChange={set('course')} placeholder="e.g. B.E. Computer Science" /></label>
@@ -193,15 +240,10 @@ export default function RegistrationForm({ events, eventId, onEventChange }) {
           </div>
           <label>Years of experience<input type="number" min="0" max="50" step="0.5" value={f.yearsOfExperience} onChange={set('yearsOfExperience')} /></label>
         </>)}
-        <div className="row">
-          <label>Password<input type="password" value={f.password} onChange={set('password')} autoComplete="new-password" /></label>
-          <label>Confirm password<input type="password" value={f.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></label>
-        </div>
         <label className="chk">
           <input type="checkbox" checked={f.emailUpdates} onChange={set('emailUpdates')} />
           Email me about upcoming nConnect events
         </label>
-        <p className="note">Already registered? <Link href="/login">Log in</Link></p>
       </>)}
 
       {err && <div className="err" role="alert">{err}</div>}

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { initiateUpiPayment, submitUpiPayment } from "@/services/api";
 import Countdown from './Countdown';
-import EntryPass from './EntryPass';
 import { fmtDate, inr, errMsg } from '../utils/format';
 
 /* Step 1 – show QR + amount
@@ -49,10 +48,6 @@ export default function PaymentPanel({ registration, onPaid }) {
     setBusy(true); setErr('');
     try {
       await submitUpiPayment(upiSession.paymentId, txnId, screenshot?.base64 || '');
-      if (onPaid) {
-        onPaid({ ...registration, transactionId: txnId });
-        return;
-      }
       setSubmitted(true);
     } catch (e) { setErr(errMsg(e)); }
     finally { setBusy(false); }
@@ -68,13 +63,12 @@ export default function PaymentPanel({ registration, onPaid }) {
   /* Submitted – awaiting admin */
   if (submitted) return (
     <div style={{ marginTop: 24 }}>
-      <h2 style={{ marginTop: 8 }}>You&apos;re registered!</h2>
+      <h2 style={{ marginTop: 8 }}>Payment submitted!</h2>
       <p className="sub">Your transaction ID <strong>{txnId}</strong> has been recorded.
-        Our team will verify your payment and confirm your registration shortly.
+        Your entry pass will appear once our team verifies your payment.
       </p>
-      <EntryPass registration={{ ...registration, transactionId: txnId }} />
       {ev?.date && <Countdown date={ev.date} />}
-      <p className="note" style={{ marginTop: 12 }}>You can also view this pass anytime under <Link href="/dashboard/passes">Event Pass</Link>.</p>
+      <p className="note" style={{ marginTop: 12 }}>Check your status anytime under <Link href="/dashboard/registrations">My Registrations</Link>.</p>
     </div>
   );
 

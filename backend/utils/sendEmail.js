@@ -15,16 +15,13 @@ async function sendEmail({ to, subject, html, text }) {
     headers['x-api-key'] = process.env.MAIL_API_KEY;
   }
 
+  const payload = { to, subject, html };
+  if (process.env.EMAIL_FROM) payload.from = process.env.EMAIL_FROM;
+
   const res = await fetch(url, {
     method: 'POST',
     headers,
-    body: JSON.stringify({
-      to,
-      subject,
-      html,
-      text: text || subject,
-      from: process.env.EMAIL_FROM || 'nConnect <noreply@nconnect.in>',
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
@@ -32,7 +29,9 @@ async function sendEmail({ to, subject, html, text }) {
     throw new Error(`Mail service responded ${res.status}: ${body.slice(0, 200)}`);
   }
 
-  return res.json().catch(() => ({ ok: true }));
+  const out = await res.json().catch(() => ({ ok: true }));
+  console.log('Email sent to', to, out.messageId || '');
+  return out;
 }
 
 function wrapHtml(title, bodyHtml) {
@@ -69,103 +68,66 @@ async function sendOtpEmail(to, otp, name) {
   });
 }
 
-async function sendWelcomeEmail(user) {
-  return safeSend({
-    to: user.email,
-    subject: 'Welcome to nConnect by NammaQA',
-    html: wrapHtml(`Welcome, ${user.name}!`, `
-      <p style="font-size:15px;color:#444;line-height:1.6;">
-        Your nConnect account has been created. You can view your registrations, event pass, and updates anytime on your dashboard.
-      </p>
-    `),
-    text: `Welcome to nConnect, ${user.name}! Your account has been created.`,
-  });
-}
-
-async function sendRegistrationEmail(user, reg) {
-  const ev = reg.event || {};
-  const isConfirmed = reg.status === 'confirmed';
-  return safeSend({
-    to: user.email,
-    subject: isConfirmed ? `Pass Confirmed: ${ev.title || 'nConnect'}` : `Registration Received: ${ev.title || 'nConnect'}`,
-    html: wrapHtml(isConfirmed ? 'You are confirmed!' : 'Registration received', `
-      <p style="font-size:15px;color:#444;line-height:1.6;">
-        Hi ${user.name}, your registration for <strong>${ev.title || 'nConnect'}</strong> is recorded.
-      </p>
-      <div style="background:#f6be25;border-radius:8px;padding:16px;margin:18px 0;color:#10104c;">
-        <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Registration ID</div>
-        <div style="font-size:22px;font-weight:700;margin-top:4px;">${reg.registrationId}</div>
-        <div style="font-size:13px;margin-top:6px;">Status: <strong>${isConfirmed ? 'CONFIRMED' : 'AWAITING PAYMENT'}</strong></div>
-      </div>
-    `),
-    text: `Hi ${user.name}, registration ID ${reg.registrationId} for ${ev.title || 'nConnect'} (${reg.status}).`,
-  });
-}
-
-async function sendPaymentSubmittedEmail(user, reg, payment) {
+async function sendPassConfirmedEmail(user, reg, payment) {
   const ev = reg?.event || {};
-  return safeSend({
-    to: user.email,
-    subject: `Payment Submitted: ${ev.title || 'nConnect'}`,
-    html: wrapHtml('Payment submitted for verification', `
-      <p style="font-size:15px;color:#444;line-height:1.6;">
-        Hi ${user.name}, we received your payment details for <strong>${ev.title || 'nConnect'}</strong>.
-      </p>
-      <p style="font-size:14px;color:#10104c;">
-        <strong>Transaction ID:</strong> ${payment.transactionId}<br/>
-        <strong>Registration ID:</strong> ${reg?.registrationId || '—'}
-      </p>
-      <p style="font-size:14px;color:#555;line-height:1.6;">
-        Our team will verify your payment and confirm your pass shortly.
-      </p>
-    `),
-    text: `Hi ${user.name}, your payment (Txn: ${payment.transactionId}) for ${ev.title || 'nConnect'} is under verification.`,
-  });
-}
+  const baseUrl = (process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const passUrl = `${baseUrl}/dashboard/passes`;
+  const txnLine = payment?.transactionId ? `<div style="font-size:13px;margin-top:4px;">Transaction ID: ${payment.transactionId}</div>` : '';
 
-async function sendPaymentApprovedEmail(user, reg, payment) {
-  const ev = reg?.event || {};
   return safeSend({
     to: user.email,
-    subject: `Entry Pass Confirmed: ${ev.title || 'nConnect'}`,
-    html: wrapHtml('Your entry pass is confirmed!', `
+    subject: `Welcome to nConnect! Your Pass is Confirmed`,
+    html: wrapHtml(`Welcome to nConnect, ${user.name}!`, `
       <p style="font-size:15px;color:#444;line-height:1.6;">
-        Hi ${user.name}, your payment has been verified and your spot for <strong>${ev.title || 'nConnect'}</strong> is confirmed.
+        Your registration and payment for <strong>${ev.title || 'nConnect'}</strong> are confirmed. We look forward to seeing you there!
       </p>
-      <div style="background:#f6be25;border-radius:8px;padding:16px;margin:18px 0;color:#10104c;">
+      <div style="background:#f6be25;border-radius:8px;padding:18px;margin:20px 0;color:#10104c;">
         <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Confirmed Pass ID</div>
         <div style="font-size:22px;font-weight:700;margin-top:4px;">${reg?.registrationId || '—'}</div>
-        <div style="font-size:13px;margin-top:6px;">Transaction ID: ${payment.transactionId || '—'}</div>
+        ${txnLine}
+      </div>
+      <div style="margin:24px 0;">
+        <a href="${passUrl}" style="display:inline-block;background:#c0392b;color:#ffffff;text-decoration:none;font-family:sans-serif;font-weight:700;font-size:15px;padding:12px 24px;border-radius:8px;">
+          View Pass
+        </a>
       </div>
     `),
-    text: `Hi ${user.name}, your payment is verified! Confirmed Pass ID: ${reg?.registrationId || ''}.`,
+    text: `Welcome to nConnect, ${user.name}! Your pass (${reg?.registrationId || ''}) is confirmed. View your pass at ${passUrl}`,
   });
 }
 
-async function sendPaymentRejectedEmail(user, reg, payment) {
-  const ev = reg?.event || {};
+async function sendCertificatePublishedEmail(user, ev, cert) {
+  const baseUrl = (process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const certUrl = `${baseUrl}/dashboard/certificates`;
+  const feedbackUrl = `${baseUrl}/dashboard/feedback`;
+
   return safeSend({
     to: user.email,
-    subject: `Payment Issue: ${ev.title || 'nConnect'}`,
-    html: wrapHtml('Payment could not be verified', `
+    subject: `Your nConnect Certificate is Ready: ${ev?.title || 'nConnect'}`,
+    html: wrapHtml(`Congratulations, ${user.name}!`, `
       <p style="font-size:15px;color:#444;line-height:1.6;">
-        Hi ${user.name}, we could not verify your payment (Transaction ID: <strong>${payment.transactionId || '—'}</strong>) for <strong>${ev.title || 'nConnect'}</strong>.
+        Thank you for attending <strong>${ev?.title || 'nConnect'}</strong>. Your certificate of participation is now published.
       </p>
-      ${payment.adminNote ? `<p style="font-size:14px;color:#c0392b;">Note: ${payment.adminNote}</p>` : ''}
-      <p style="font-size:14px;color:#555;line-height:1.6;">
-        Please re-submit your payment proof from your dashboard or contact us for help.
-      </p>
+      <div style="background:#f6be25;border-radius:8px;padding:18px;margin:20px 0;color:#10104c;">
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Certificate ID</div>
+        <div style="font-size:22px;font-weight:700;margin-top:4px;">${cert.certificateId}</div>
+      </div>
+      <div style="margin:24px 0;">
+        <a href="${certUrl}" style="display:inline-block;background:#c0392b;color:#ffffff;text-decoration:none;font-family:sans-serif;font-weight:700;font-size:15px;padding:12px 24px;border-radius:8px;margin-right:10px;">
+          View Certificate
+        </a>
+        <a href="${feedbackUrl}" style="display:inline-block;background:#10104c;color:#ffffff;text-decoration:none;font-family:sans-serif;font-weight:700;font-size:15px;padding:12px 24px;border-radius:8px;">
+          Share Feedback
+        </a>
+      </div>
     `),
-    text: `Hi ${user.name}, your payment (${payment.transactionId || ''}) could not be verified. ${payment.adminNote || ''}`,
+    text: `Hi ${user.name}, your certificate (${cert.certificateId}) for ${ev?.title || 'nConnect'} is ready at ${certUrl}. Share feedback at ${feedbackUrl}.`,
   });
 }
 
 module.exports = {
   sendEmail,
   sendOtpEmail,
-  sendWelcomeEmail,
-  sendRegistrationEmail,
-  sendPaymentSubmittedEmail,
-  sendPaymentApprovedEmail,
-  sendPaymentRejectedEmail,
+  sendPassConfirmedEmail,
+  sendCertificatePublishedEmail,
 };

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import useLoad from '@/hooks/useLoad';
-import { myRegistrations } from "@/services/api";
+import { myRegistrations } from '@/services/api';
 import EntryPass from '@/components/EntryPass';
 import Countdown from '@/components/Countdown';
 
@@ -20,12 +20,15 @@ export default function MyPasses() {
         </p>
       )}
       {pending.length > 0 && !confirmed.length && (
-        <p className="warn" style={{ marginBottom: 20 }}>
-          Your registration is awaiting payment verification. Once confirmed, your pass status will update to CONFIRMED.{' '}
-          <Link href="/dashboard/registrations">View registrations</Link>
-        </p>
+        <>
+          <p className="warn" style={{ marginBottom: 20 }}>
+            Your registration is awaiting payment verification. Your official pass will appear here once payment is confirmed.{' '}
+            <Link href="/dashboard/registrations">View registrations</Link>
+          </p>
+          {pending[0]?.event?.date && <Countdown date={pending[0].event.date} />}
+        </>
       )}
-      {valid.map(r => (
+      {confirmed.map(r => (
         <div key={r._id} style={{ marginBottom: 32 }}>
           <EntryPass registration={r} />
           {r.event?.date && <Countdown date={r.event.date} />}

@@ -2,6 +2,7 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { fmtDate } from '../utils/format';
+import SmokeyBackground from './SmokeyBackground';
 
 const logo = '/logo.png';
 
@@ -14,11 +15,13 @@ export default function EntryPass({ registration }) {
       ? `${user.jobRole || 'Professional'}${user.companyName ? `, ${user.companyName}` : ''}`
       : `${user.course || 'Student'}${user.graduationYear ? ` (${user.graduationYear})` : ''}`;
 
-  const txn = registration.transactionId || (ev.fee === 0 ? 'FREE EVENT' : '—');
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue || 'NammaQA, Bengaluru')}`;
 
   return (
     <div id="pass">
       <div className="ticket">
+        <SmokeyBackground />
+
         <div className="ticket-main">
           <div className="ticket-top">
             <img src={logo} alt="nConnect" />
@@ -37,22 +40,21 @@ export default function EntryPass({ registration }) {
           <div className="ticket-meta">
             <div>
               <strong>Venue &amp; Date</strong>
-              {ev.venue || 'Venue TBA'} · {fmtDate(ev.date)}
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                {ev.venue || 'Venue TBA'}
+              </a>{' '}
+              · {fmtDate(ev.date)}
             </div>
             <div>
               <strong>Registration ID</strong>
               {registration.registrationId}
-            </div>
-            <div>
-              <strong>Transaction ID</strong>
-              {txn}
             </div>
           </div>
         </div>
 
         <div className="ticket-stub">
           <div className="ticket-qr">
-            <QRCodeSVG value={`${registration.registrationId}|${ev._id}`} size={96} fgColor="#10104c" bgColor="#ffffff" />
+            <QRCodeSVG value={`${registration.registrationId}|${ev._id}|${mapUrl}`} size={96} fgColor="#10104c" bgColor="#ffffff" />
           </div>
           <span className="ticket-admit">ADMIT ONE</span>
         </div>

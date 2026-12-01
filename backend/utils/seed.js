@@ -5,7 +5,7 @@ const Event = require('../models/Event');
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
   if (!(await User.findOne({ email: process.env.ADMIN_EMAIL }))) {
-    await User.create({ name: 'nConnect Admin', email: process.env.ADMIN_EMAIL, phone: '0000000000', password: process.env.ADMIN_PASSWORD, role: 'admin' });
+    await User.create({ name: 'nConnect Admin', email: process.env.ADMIN_EMAIL, phone: '0000000000', password: process.env.ADMIN_PASSWORD, role: 'admin', emailVerified: true });
     console.log('Admin created:', process.env.ADMIN_EMAIL);
   }
   // Always replace events with the real upcoming event

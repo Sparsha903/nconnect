@@ -10,10 +10,12 @@ api.interceptors.request.use((cfg) => {
 const data = (p) => p.then(r => r.data);
 
 // Auth
-export const register = (d) => data(api.post('/auth/register', d));
-export const login    = (d) => data(api.post('/auth/login', d));
-export const getMe    = () => data(api.get('/auth/me'));
-export const updateMe = (d) => data(api.put('/auth/me', d));
+export const register  = (d) => data(api.post('/auth/register', d));
+export const login     = (d) => data(api.post('/auth/login', d));
+export const verifyOtp = (d) => data(api.post('/auth/verify-otp', d));
+export const resendOtp = (d) => data(api.post('/auth/resend-otp', d));
+export const getMe     = () => data(api.get('/auth/me'));
+export const updateMe  = (d) => data(api.put('/auth/me', d));
 
 // Events
 export const getEvents   = (status) => data(api.get('/events', { params: status ? { status } : {} }));
@@ -40,6 +42,7 @@ export const allPayments    = () => data(api.get('/payments'));
 export const myCertificates      = () => data(api.get('/certificates/mine'));
 export const allCertificates     = () => data(api.get('/certificates'));
 export const generateCertificate = (registrationId) => data(api.post(`/certificates/generate/${registrationId}`));
+export const publishCertificates = (eventId) => data(api.post(`/certificates/publish/${eventId}`));
 export async function downloadCertificate(cert) {
   const r = await api.get(`/certificates/${cert._id}/download`, { responseType: 'blob' });
   const url = URL.createObjectURL(r.data);

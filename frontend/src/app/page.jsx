@@ -4,10 +4,9 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import FeedbackForm from '@/components/FeedbackForm';
-import VideoTestimonials from '@/components/VideoTestimonials';
+import { TestimonialsSection } from '@/components/ui/TestimonialsSection';
 import Countdown from '@/components/Countdown';
-import { getEvents } from "@/services/api";
-import { myRegistrations } from "@/services/api";
+import { getEvents, myRegistrations } from "@/services/api";
 import { useAuth } from '@/context/AuthContext';
 import { fmtDate, inr } from '@/utils/format';
 
@@ -22,6 +21,52 @@ const stripItems = [
 const words = ['OPPORTUNITIES', 'CAREERS', 'NETWORKING', 'INNOVATION'];
 
 const marqueeText = ['CONFERENCES', 'MENTORS', 'NETWORKING', 'WORKSHOPS', 'CAREER INSIGHTS'];
+
+const googleReviewsTop = [
+  {
+    author: { name: 'Karthik Gowda', handle: 'Google Review · Software Engineer' },
+    text: 'NammaQA gives real-time project exposure in Manual Testing and Playwright automation instead of just theory. Mock interviews built my confidence.',
+  },
+  {
+    author: { name: 'Ananya Sharma', handle: 'Google Review · SDET' },
+    text: 'Supportive mentors who patiently clear doubts and guide freshers through resume building, API testing, and real industry workflows.',
+  },
+  {
+    author: { name: 'Praveen Kumar', handle: 'Google Review · Software Tester' },
+    text: 'A genuine community-driven space in Bengaluru. The daily stand-ups, hands-on assignments, and placement guidance helped me transition into tech.',
+  },
+  {
+    author: { name: 'Meghana R', handle: 'Google Review · Tech Intern' },
+    text: 'Great infrastructure at the Nagarbhavi center with hands-on practice on live projects, SQL, and automation. Highly recommend for freshers.',
+  },
+  {
+    author: { name: 'Vikram Hegde', handle: 'Google Review · Test Analyst' },
+    text: 'Best place to network with peers and mentors in the industry. The presentation sessions and mock interviews prepare you for actual company rounds.',
+  },
+];
+
+const googleReviewsBottom = [
+  {
+    author: { name: 'Deepika Nair', handle: 'Google Review · Automation Engineer' },
+    text: 'Even with an education gap, the structured mentorship and live project practice helped me crack my first automation interview.',
+  },
+  {
+    author: { name: 'Suresh Babu', handle: 'Google Review · Test Analyst' },
+    text: 'Practical training from day one. Learning bug tracking, API testing, and Playwright on real apps made all the difference.',
+  },
+  {
+    author: { name: 'Nithya Bhat', handle: 'Google Review · Junior SDET' },
+    text: 'The weekly presentation sessions and one-on-one feedback gave me the confidence to speak clearly in technical interviews.',
+  },
+  {
+    author: { name: 'Arjun Kulkarni', handle: 'Google Review · Test Engineer' },
+    text: 'Unlike typical coaching centers, NammaQA feels like working in an actual engineering team with daily stand-ups and code reviews.',
+  },
+  {
+    author: { name: 'Pooja Deshmukh', handle: 'Google Review · Software Specialist' },
+    text: 'From manual test cases to CI/CD and automation frameworks, everything is taught with real industry examples and constant support.',
+  },
+];
 
 export default function Home() {
   const { user } = useAuth();
@@ -47,7 +92,10 @@ export default function Home() {
       myRegistrations()
         .then((r) => {
           setRegs(r.filter((x) => x.status !== 'cancelled'));
-          setAttended(r.filter((x) => x.status === 'confirmed' && x.event).map((x) => x.event));
+          setAttended(
+            r.filter((x) => x.status === 'confirmed' && x.event && (x.event.status === 'completed' || (x.event.date && new Date(x.event.date) < new Date())))
+              .map((x) => x.event)
+          );
         })
         .catch(() => {});
     } else {
@@ -79,7 +127,10 @@ export default function Home() {
   }, [charIdx, deleting, wordIdx]);
 
   const ev = events[0];
-  const isRegistered = Boolean(user && ev && regs.some((r) => (r.event?._id || r.event) === ev._id));
+  const isAdmin = user?.role === 'admin';
+  const activeReg = user && !isAdmin && ev ? regs.find((r) => (r.event?._id || r.event) === ev._id) : null;
+  const isRegistered = Boolean(activeReg);
+  const isConfirmed = activeReg?.status === 'confirmed';
 
   return (
     <>
@@ -132,10 +183,18 @@ export default function Home() {
                 <p style={{ margin: 0, color: 'var(--muted)', fontWeight: 600, fontSize: 15 }}>
                   {ev.venue} &nbsp;·&nbsp; {inr(ev.fee)} &nbsp;·&nbsp; ~{ev.capacity || 500} seats
                 </p>
-                {isRegistered && ev.date && <Countdown date={ev.date} />}
-                <Link className="btn" href={isRegistered ? '/dashboard/passes' : '/register'} style={{ marginTop: 4 }}>
-                  {isRegistered ? 'View Pass' : 'Join Event'}
-                </Link>
+                {isAdmin ? (
+                  <Link className="btn" href="/admin" style={{ marginTop: 4 }}>
+                    Admin Panel
+                  </Link>
+                ) : (
+                  <>
+                    {isRegistered && ev.date && <Countdown date={ev.date} />}
+                    <Link className="btn" href={isConfirmed ? '/dashboard/passes' : isRegistered ? '/dashboard/registrations' : '/register'} style={{ marginTop: 4 }}>
+                      {isConfirmed ? 'View Pass' : isRegistered ? 'Complete Payment' : 'Join Event'}
+                    </Link>
+                  </>
+                )}
               </div>
             ) : (
               <p style={{ color: 'var(--muted)', margin: 0 }}>New events will be announced here soon.</p>
@@ -155,8 +214,13 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 4. Past Attendee Video Feedback */}
-      <VideoTestimonials />
+      {/* 4. NammaQA Google Reviews Marquee */}
+      <TestimonialsSection
+        title="Trusted by the NammaQA Community"
+        description="Rated 4.7★ across 100+ reviews in Bengaluru for hands-on mentorship, real-time projects, and career support."
+        testimonials={googleReviewsTop}
+        bottomTestimonials={googleReviewsBottom}
+      />
 
       {/* 4. Typewriter Take Action Banner */}
       <section className="block" style={{ textAlign: 'center', padding: '56px 0', borderTop: 0 }}>
@@ -172,37 +236,30 @@ export default function Home() {
             <span className="typewriter-cursor" aria-hidden="true" />{' '}
             Today
           </h2>
-          <Link href={isRegistered ? '/dashboard/passes' : '/register'} className="btn alt" style={{ padding: '13px 28px' }}>
-            {isRegistered ? 'View Pass' : 'Get Your Pass'}
-          </Link>
+          {!isAdmin && (
+            <Link href={isConfirmed ? '/dashboard/passes' : isRegistered ? '/dashboard/registrations' : '/register'} className="btn alt" style={{ padding: '13px 28px' }}>
+              {isConfirmed ? 'View Pass' : isRegistered ? 'Complete Payment' : 'Get Your Pass'}
+            </Link>
+          )}
         </div>
       </section>
 
-      {/* 6. Feedback Section */}
-      <section className="block" id="feedback" style={{ borderTop: 0 }}>
-        <div className="wrap two">
-          <div>
-            <h2>Tell us how it went</h2>
-            <p className="lead">
-              Attended an nConnect event? Your ratings and suggestions shape what we run next.
-            </p>
-          </div>
-          <div>
-            {user ? (
-              <div>
-                <FeedbackForm events={attended} />
-              </div>
-            ) : (
-              <p style={{ marginTop: 8 }}>
-                Log in with the account you registered with to share feedback.
-                <br />
-                <br />
-                <Link className="btn alt" href="/login">Log in</Link>
+      {/* 6. Feedback Section — only shown once user has a completed event */}
+      {attended.length > 0 && (
+        <section className="block" id="feedback" style={{ borderTop: 0 }}>
+          <div className="wrap two">
+            <div>
+              <h2>Tell us how it went</h2>
+              <p className="lead">
+                Attended an nConnect event? Your ratings and suggestions shape what we run next.
               </p>
-            )}
+            </div>
+            <div>
+              <FeedbackForm events={attended} />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <Footer />
     </>

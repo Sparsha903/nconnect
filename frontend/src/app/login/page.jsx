@@ -1,2 +1,9 @@
-import LoginView from "@/components/LoginView";
-export default function Page() { return <LoginView />; }
+'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function Page() {
+  const router = useRouter();
+  useEffect(() => { router.replace('/register'); }, [router]);
+  return null;
+}

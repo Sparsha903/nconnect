@@ -40,22 +40,22 @@ fieldset.plain{border:0;padding:0;margin:0}fieldset.plain legend{font-weight:600
 .date{justify-self:start;background:var(--yellow);color:var(--navy);font-weight:700;border-radius:8px;padding:3px 10px;font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 .pay-sum{display:flex;justify-content:space-between;gap:12px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:14px;align-items:center}.pay-sum b{font:800 24px "Bricolage Grotesque",sans-serif;color:var(--navy)}
-.ticket{position:relative;display:grid;grid-template-columns:1fr 170px;background:linear-gradient(135deg,#ffd966 0%,var(--yellow) 55%,#e5a310 100%);color:var(--navy);border-radius:16px;overflow:hidden;margin:14px 0;box-shadow:0 12px 28px rgba(16,16,76,.14)}
-.ticket-main{padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;border-right:2px dashed rgba(16,16,76,.35);position:relative}
-.ticket-main::before,.ticket-main::after{content:"";position:absolute;right:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);z-index:2}
+.ticket{position:relative;display:grid;grid-template-columns:1fr 170px;background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.18);border-top:3px solid var(--yellow);border-radius:16px;overflow:hidden;margin:14px 0;box-shadow:0 18px 42px rgba(4,6,26,.4)}
+.ticket-main{padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;border-right:2px dashed rgba(246,190,37,.55);position:relative;z-index:2;background:rgba(12,14,52,.36);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ticket-main::before,.ticket-main::after{content:"";position:absolute;right:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);z-index:3}
 .ticket-main::before{top:-9px}
 .ticket-main::after{bottom:-9px}
 .ticket-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ticket-top img{height:30px;background:#fff;border-radius:8px;padding:3px 9px}
 .paid{background:#1d7a46;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;letter-spacing:.6px}
-.ticket-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin:0 0 4px}
-.ticket-event{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;font-weight:700;color:var(--navy);margin:0}
-.ticket-name{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(26px,3.6vw,38px);font-weight:800;line-height:1.05;text-transform:uppercase;letter-spacing:-.5px;color:var(--navy);margin:8px 0 4px}
-.ticket-role{font-size:13px;color:rgba(16,16,76,.78);font-weight:600;margin:0}
-.ticket-meta{display:flex;flex-wrap:wrap;gap:14px 24px;font-size:12px;color:var(--navy);font-weight:600;border-top:1px solid rgba(16,16,76,.18);padding-top:12px}
-.ticket-meta strong{display:block;color:rgba(16,16,76,.72);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
-.ticket-stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 14px;background:rgba(16,16,76,.08)}
-.ticket-admit{writing-mode:vertical-rl;text-orientation:mixed;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;letter-spacing:4px;color:var(--navy);line-height:1;user-select:none}
+.ticket-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow);margin:0 0 4px}
+.ticket-event{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;font-weight:700;color:rgba(255,255,255,.94);margin:0}
+.ticket-name{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(26px,3.6vw,38px);font-weight:800;line-height:1.05;text-transform:uppercase;letter-spacing:-.5px;color:#fff;margin:8px 0 4px}
+.ticket-role{font-size:13px;color:rgba(255,255,255,.78);font-weight:600;margin:0}
+.ticket-meta{display:flex;flex-wrap:wrap;gap:14px 24px;font-size:12px;color:#fff;font-weight:600;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+.ticket-meta strong{display:block;color:var(--yellow);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.ticket-stub{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 14px;background:rgba(12,14,52,.52);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ticket-admit{writing-mode:vertical-rl;text-orientation:mixed;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;letter-spacing:4px;color:var(--yellow);line-height:1;user-select:none}
 .ticket-qr{background:#fff;padding:6px;border-radius:10px;display:inline-flex}
 .shell{display:grid;grid-template-columns:210px 1fr;gap:36px;padding-top:32px;padding-bottom:64px;align-items:start}
 .side{padding:4px 20px 4px 0;border-right:1px solid var(--line);display:grid;gap:4px}.side h3{font-size:11px;font-weight:700;color:var(--red);margin:0 0 10px;text-transform:uppercase;letter-spacing:1.4px}
@@ -118,7 +118,48 @@ fieldset.plain{border:0;padding:0;margin:0}fieldset.plain legend{font-weight:600
 .testimonial-body{padding:16px 18px 22px;flex:1;background:#fff}
 .testimonial-quote-mark{display:block;font-family:Georgia,serif;font-size:36px;line-height:1;color:var(--navy);margin-bottom:4px}
 .testimonial-body p{margin:0;font-size:14px;line-height:1.55;color:#2c2f45}
+
+.register-stage{position:relative;min-height:calc(100vh - 76px);background:var(--navy);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:40px 18px}
+.smokey-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.register-card{position:relative;z-index:2;width:100%;max-width:860px;background:rgba(12,14,52,.38);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.18);border-top:3px solid var(--yellow);border-radius:16px;padding:36px 40px;color:#fff;box-shadow:0 24px 60px rgba(4,6,26,.55)}
+.register-card h2,.register-card h3,.register-card strong{color:#fff}
+.register-card .sub,.register-card .note,.register-card .muted,.register-card label{color:rgba(255,255,255,.85)}
+.register-card a:not(.btn){color:var(--yellow)}
+.register-card input:not([type=checkbox]):not([type=radio]),.register-card select,.register-card textarea{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);color:#fff}
+.register-card input::placeholder{color:rgba(255,255,255,.52)}
+.register-card input:focus,.register-card select:focus{border-color:var(--yellow);outline:none}
+.register-card select option{background:var(--navy);color:#fff}
+.register-card .seg{background:transparent;border:0}
+.register-card .seg label{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.24);color:rgba(255,255,255,.9)}
+.register-card .seg label:has(input:checked){background:var(--yellow);border-color:var(--yellow);color:var(--navy);font-weight:700}
+.register-card .pay-sum{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);color:#fff}
+@media(max-width:640px){.register-stage{padding:24px 12px}.register-card{padding:24px 18px}}
 @media(max-width:640px){.testimonials-head{justify-content:space-between}.testimonials-head h2{text-align:left;font-size:24px}.testimonials-nav{position:static}.testimonial-card{flex:0 0 260px}}
+
+.greview-section{padding:56px 0;overflow:hidden}
+.greview-top{text-align:center;display:grid;gap:10px;justify-items:center;margin-bottom:36px}
+.greview-top h2{margin:0}
+.greview-badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--navy);font-size:13px;font-weight:700;text-decoration:none;transition:border-color .15s}
+.greview-badge:hover{border-color:var(--navy)}
+.greview-marquee-wrap{position:relative;width:100%;overflow:hidden;padding:8px 0}
+.greview-marquee-rows{display:grid;gap:18px}
+.greview-marquee-track{display:flex;width:max-content;gap:18px;animation:greviewMarquee 42s linear infinite}
+.greview-marquee-track.reverse{animation:greviewMarqueeReverse 42s linear infinite}
+.greview-marquee-track:hover{animation-play-state:paused}
+.greview-marquee-set{display:flex;gap:18px;flex-shrink:0}
+@keyframes greviewMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes greviewMarqueeReverse{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+.greview-card{display:flex;flex-direction:column;justify-content:space-between;gap:16px;width:330px;flex-shrink:0;border-radius:14px;border:1px solid var(--line);background:#fff;padding:22px;text-align:left;text-decoration:none;color:inherit;box-shadow:0 6px 20px rgba(16,16,76,.05);transition:transform .2s,border-color .2s}
+.greview-card:hover{transform:translateY(-2px);border-color:var(--navy)}
+.greview-head{display:flex;align-items:center;gap:12px}
+.greview-avatar{width:42px;height:42px;border-radius:999px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:14px;flex-shrink:0}
+.greview-name{margin:0;font-size:15px;font-weight:700;color:var(--navy);line-height:1.2}
+.greview-handle{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.greview-text{margin:0;font-size:14px;line-height:1.6;color:#2c2f45}
+.greview-fade-left,.greview-fade-right{pointer-events:none;position:absolute;top:0;bottom:0;width:120px;z-index:2}
+.greview-fade-left{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+.greview-fade-right{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+@media(max-width:640px){.greview-card{width:280px}.greview-fade-left,.greview-fade-right{width:40px}}
 
 @media(max-width:960px){.tilted-strip{grid-template-columns:repeat(2,1fr);transform:none;margin:20px 0}.audience-grid{grid-template-columns:repeat(2,1fr)}.audience-card{border-bottom:1px solid var(--line)}}
 @media(max-width:820px){.hero,.two,.shell{grid-template-columns:1fr;gap:28px}.side{border-right:0;border-bottom:1px solid var(--line);padding:0 0 16px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.row,.ticket{grid-template-columns:1fr}.ticket-main{border-right:0;border-bottom:2px dashed rgba(246,190,37,.65)}.ticket-admit{writing-mode:horizontal-tb}.nav nav{gap:12px;font-size:14px}.wrap{padding:0 18px}.audience-grid{grid-template-columns:1fr}.audience-card{border-right:0}}

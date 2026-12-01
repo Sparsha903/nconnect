@@ -24,7 +24,7 @@ export default function UserDashboard() {
     .sort((a, b) => new Date(a.event.date) - new Date(b.event.date))[0];
 
   const availableEvents = events.filter(e => !registeredIds.has(e._id));
-  const passReg = confirmed[0] || nextEvent;
+  const passReg = confirmed[0];
 
   return (
     <>

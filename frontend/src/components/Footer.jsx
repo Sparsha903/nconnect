@@ -98,7 +98,7 @@ export default function Footer() {
               <img src="/logo.png" alt="nConnect by NammaQA" style={{ height: 32, display: 'block' }} />
             </Link>
             <p style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.6, color: '#a3b1d8' }}>
-              Bengaluru&apos;s community-first platform for QA engineers, developers, and future builders.
+              Bengaluru&apos;s community-first platform for students, developers, and future builders.
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {socials.map((s) => (
